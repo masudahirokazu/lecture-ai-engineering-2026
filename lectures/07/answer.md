@@ -4,20 +4,22 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
-
 ```text
+aws_lambda_function.chat: Creating...
+aws_api_gateway_method_response.options["root"]: Creation complete after 0s [id=agmr-d1pf3397u0-h9n2082b2k-OPTIONS-204]
+aws_cognito_user_pool_client.chatbot: Creation complete after 0s [id=6cdoocd9eii0ae4939dmqg9sra]
 
 ```
 
-- STEP 4 の apply の最後の行：
+- STEP 4 の apply の最後の行：website_bucket_name = "simplechat-web-38ddc870daf0b915b503f73b2d"
 - STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）："E324Z0DAWX3ABF"
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+{"output": {"message": {"content": [{"text": "私は感情や気分を持つことができませんが、あなたの気分を聞くことができればうれしいです。今日はどんなことがあって、どのように感じているのでしょうか？ぜひ話してください。何か心の支えになることがあれば幸いです。"}],
 ```
 
 - 気づき・疑問：
@@ -26,9 +28,26 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
+- どこまで進んだか：基礎
+- やったこと：チャットアプリを AWS にデプロイした
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+動作：正常に画面表示。メッセージに対して、レスポンスもあり。
+公開範囲：画面の URL・API・サインアップを、誰が使えるか絞る
+構成：
+| 役割 | AWS のサービス | 定義している Terraform のファイル |
+|---|---|---|
+| 画面の配信（CDN） | Amazon CloudFront | `simplechat/terraform/frontend_hosting.tf` |
+| 画面ファイルの保存 | Amazon S3 | `simplechat/terraform/frontend_hosting.tf`、`frontend_upload.tf` |
+| 利用者の認証 | Amazon Cognito | `simplechat/terraform/cognito.tf` |
+| API の入口 | Amazon API Gateway | `simplechat/terraform/api_gateway.tf` |
+| アプリの処理 | AWS Lambda（Python） | `simplechat/terraform/lambda.tf`、`simplechat/lambda/index.py` |
+| 回答の生成 | Amazon Bedrock（Amazon Nova Lite） | `simplechat/terraform/lambda.tf`（呼び出す権限とモデル ID） |
+| ログ | Amazon CloudWatch Logs | `simplechat/terraform/lambda.tf` |
+月額試算：
+ "usage": {"inputTokens": 7, "outputTokens": 52, "totalTokens": 59, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T04:36:49.875000+00:00 2026/12/06/[$LATEST]a978f8d655f54786aa8ecdb458456788 
+REPORT RequestId: bf44dbc5-c2ce-47c4-90e8-bacaa5f4fb89    Duration: 2721.67 ms    Billed Duration: 3074 ms        Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 352.03 ms
+
 - AI ツールを使った箇所と、自分で確かめた範囲：
 - 気づき・疑問：
 
@@ -74,6 +93,6 @@
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
+- 片付けの状況：済 / 後で行う（予定の時期：12/06　　）
 - `terraform destroy` の最後の行：
 - state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
